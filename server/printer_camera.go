@@ -184,7 +184,7 @@ func (h *cameraHub) stream(ctx context.Context, p *PrinterConfig, feed *cameraFe
 			h.scheduleIdle(feed)
 		})
 		if ctx.Err() == nil {
-			log.Printf("printer %s: camera %s stopped: %v", p.Printer, feed.camera.ID, err)
+			log.Printf("printer %s: camera %s stopped (%T)", p.Printer, feed.camera.ID, err)
 		}
 		h.mu.Lock()
 		feed.stopJPEGDecoder()
