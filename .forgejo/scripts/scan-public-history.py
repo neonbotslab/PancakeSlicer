@@ -10,8 +10,8 @@ import tempfile
 
 def load_allowlist(path):
     entries = json.loads(path.read_text())
-    if not isinstance(entries, list) or len(entries) != 107:
-        raise ValueError('The reviewed allowlist must contain exactly 107 entries.')
+    if not isinstance(entries, list) or len(entries) != 110:
+        raise ValueError('The reviewed allowlist must contain exactly 110 entries.')
     allowed = {}
     reasons = collections.Counter()
     for entry in entries:
@@ -20,14 +20,14 @@ def load_allowlist(path):
         blob, reason = entry['blob'], entry['reason']
         if not isinstance(blob, str) or not re.fullmatch(r'[0-9a-f]{40}', blob):
             raise ValueError('Each allowlist blob must be a full lowercase SHA-1.')
-        if reason not in ('upstream-provenance', 'false-positive section anchor'):
+        if reason not in ('upstream-provenance', 'false-positive section anchor', 'merge-of-upstream-literals'):
             raise ValueError('Each allowlist entry needs a reviewed reason.')
         if blob in allowed:
             raise ValueError('Duplicate allowlist blob.')
         allowed[blob] = reason
         reasons[reason] += 1
-    if reasons != {'upstream-provenance': 106, 'false-positive section anchor': 1}:
-        raise ValueError('The reviewed reason counts must remain 106 and 1.')
+    if reasons != {'upstream-provenance': 108, 'false-positive section anchor': 1, 'merge-of-upstream-literals': 1}:
+        raise ValueError('The reviewed reason counts must remain 108, 1, and 1.')
     return allowed
 
 

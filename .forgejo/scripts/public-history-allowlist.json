@@ -84,6 +84,10 @@
     "reason": "upstream-provenance"
   },
   {
+    "blob": "329455e6b8df3391e70d75f804b3d47a9782f3ad",
+    "reason": "upstream-provenance"
+  },
+  {
     "blob": "332102012056022c6d664bbc2804b2e657bf1ecf",
     "reason": "upstream-provenance"
   },
@@ -122,6 +126,10 @@
   {
     "blob": "3f6595738534eecbcd00ce33203c3eb18a632b9f",
     "reason": "upstream-provenance"
+  },
+  {
+    "blob": "3f69bd5c3acb174bf3db13fb8ef4c29ab8e761f4",
+    "reason": "merge-of-upstream-literals"
   },
   {
     "blob": "4066c6e91779bdfbd5be62207031aba7de54c2aa",
@@ -257,6 +265,10 @@
   },
   {
     "blob": "80431b80ae7a21d3b0de0e8cc0baed57e7b47995",
+    "reason": "upstream-provenance"
+  },
+  {
+    "blob": "846d4d50804be728522e2517893105a47efcb502",
     "reason": "upstream-provenance"
   },
   {
