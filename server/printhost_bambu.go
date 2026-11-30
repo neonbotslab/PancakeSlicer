@@ -481,11 +481,8 @@ func (u *upload) bambuProjectFileMessage(sequence, plate, md5sum, fileURL string
 			model = bambuSerialModel(u.printer.Serial)
 		}
 		switch model {
-		case "H2D":
+		case "H2D", "P2S":
 			fileURL = "ftp:///" + u.filename
-			file = fileURL
-		case "P2S":
-			fileURL = "ftp:///cache/" + u.filename
 			file = fileURL
 		}
 	}

@@ -1608,6 +1608,9 @@ static std::vector<Vec2d> get_path_of_change_filament(const Print& print)
             DynamicConfig config;
             config.set_key_value("filament_extruder_id", new ConfigOptionInt(new_filament_id));
             config.set_key_value("current_filament_id", new ConfigOptionInt(new_filament_id));
+            config.set_key_value("layer_num", new ConfigOptionInt(gcodegen.m_layer_index));
+            config.set_key_value("layer_z", new ConfigOptionFloat(tcr.print_z));
+            config.set_key_value("max_layer_z", new ConfigOptionFloat(gcodegen.m_max_layer_z));
             config.set_key_value("current_nozzle_id", new ConfigOptionInt(nozzle_id_for_gcode_placeholder(group_result, new_filament_id, new_extruder_id, m_layer_idx)));
             config.set_key_value("nozzle_diameter_at_nozzle_id", new ConfigOptionFloats(get_nozzle_diameters_by_nozzle_id(group_result.get())));
             config.set_key_value("nozzle_volume_types", new ConfigOptionStrings(get_nozzle_volume_types_by_nozzle_id(group_result.get())));
@@ -4210,6 +4213,8 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
             config.set_key_value("nozzle_diameter_at_nozzle_id", new ConfigOptionFloats(get_nozzle_diameters_by_nozzle_id(group_result.get())));
             config.set_key_value("nozzle_volume_types", new ConfigOptionStrings(get_nozzle_volume_types_by_nozzle_id(group_result.get())));
             config.set_key_value("layer_num", new ConfigOptionInt(m_layer_index));
+            config.set_key_value("layer_z", new ConfigOptionFloat(initial_layer_print_height));
+            config.set_key_value("max_layer_z", new ConfigOptionFloat(initial_layer_print_height));
             std::string filament_start_gcode = this->placeholder_parser_process("filament_start_gcode", print.config().filament_start_gcode.values.at(initial_non_support_extruder_id), initial_non_support_extruder_id,&config);
             m_start_gcode_pa[initial_non_support_extruder_id] = Nonplanar::parse_pressure_advance(filament_start_gcode);
             file.writeln(filament_start_gcode);
@@ -6364,8 +6369,10 @@ LayerResult GCode::process_layer(
         }
     }
 
-    auto get_next_extruder = [&](int current_extruder,const std::vector<unsigned int>&extruders) {
-        std::vector<float> flush_matrix(cast<float>(get_flush_volumes_matrix(m_config.flush_volumes_matrix.values, 0, m_config.nozzle_diameter.values.size())));
+    auto get_next_extruder = [&](int current_extruder, const std::vector<unsigned int>& extruders) {
+        std::vector<float> flush_matrix(
+            cast<float>(get_flush_volumes_matrix(m_config.flush_volumes_matrix.values, 0, m_config.nozzle_diameter.values.size(),
+                                                 m_config.filament_colour.values.size())));
         const unsigned int number_of_extruders = (unsigned int)(sqrt(flush_matrix.size()) + EPSILON);
         std::vector<std::vector<float>> wipe_volumes;
         for (unsigned int i = 0; i < number_of_extruders; ++i)
@@ -6382,7 +6389,7 @@ LayerResult GCode::process_layer(
         }
         return next_extruder;
     };
-    
+
     const bool overhang_fan   = overhang_fan_enabled(m_config, m_enable_cooling_markers);
     auto       overhang_speed = [this](const LayerRegion &region) {
         return bool(region.region().config().enable_overhang_speed.get_at(get_nozzle_config_index(m_writer.filament()->id())));
@@ -12754,7 +12761,9 @@ std::string GCode::set_extruder(unsigned int new_filament_id, double print_z, bo
     int old_filament_id = -1;
     int old_extruder_id = -1;
     if (m_writer.filament() != nullptr || m_start_gcode_filament != -1) {
-        std::vector<float> flush_matrix(cast<float>(get_flush_volumes_matrix(m_config.flush_volumes_matrix.values, new_extruder_id, m_config.nozzle_diameter.values.size())));
+        std::vector<float> flush_matrix(
+            cast<float>(get_flush_volumes_matrix(m_config.flush_volumes_matrix.values, new_extruder_id,
+                                                 m_config.nozzle_diameter.values.size(), m_config.filament_colour.values.size())));
         const unsigned int number_of_extruders = (unsigned int) (m_config.filament_colour.values.size());
         if (m_writer.filament() != nullptr)
             assert(m_writer.filament()->id() < number_of_extruders);

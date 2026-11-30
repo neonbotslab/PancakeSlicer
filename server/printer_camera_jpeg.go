@@ -79,6 +79,7 @@ func decodeCameraJPEG(ctx context.Context, input <-chan []byte, emit func([]byte
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "ffmpeg", "-hide_banner", "-loglevel", "error", "-threads", "1", "-filter_threads", "1", "-f", "mov", "-i", "pipe:0", "-map", "0:v:0", "-an", "-vf", "fps=5,scale=w='min(1280,iw)':h=-2", "-c:v", "mjpeg", "-q:v", "5", "-threads", "1", "-f", "mpjpeg", "-boundary_tag", "orca-jpeg", "pipe:1")
+	cmd.Env = systemLibraryPath(cmd.Environ())
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return err
